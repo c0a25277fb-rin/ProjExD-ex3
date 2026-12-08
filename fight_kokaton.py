@@ -159,7 +159,7 @@ class Beam:
         bird：ビームを放つこうかとん
         giant：巨大化スキルが有効かどうか
         """
-
+# 演習問題5：巨大化スキルに対応したBeamクラス
         # ビーム画像を読み込む
         img = pg.image.load("fig/beam.png")
 
@@ -383,12 +383,16 @@ def main():
     # スコアのインスタンスを生成
     score = Score()
 
+# 演習問題2：複数ビーム
+# Beamインスタンスを複数管理するための空リストを生成する
+# beams：Beamインスタンスを格納するリスト
     # 複数のビームを管理する空リスト
     beams = []
 
     # 爆発エフェクトを管理する空リスト
     explosions = []
 
+# 演習問題5：巨大化スキルの設定
     # 巨大化スキルの設定
     GIANT_DURATION = 3
     GIANT_COOLDOWN = 3
@@ -415,7 +419,7 @@ def main():
             # 終了ボタンが押された場合
             if event.type == pg.QUIT:
                 return
-
+# 演習問題5：Eキーで巨大化スキルを発動する
             # Eキーで巨大化スキルを発動
             if event.type == pg.KEYDOWN and event.key == pg.K_e:
 
@@ -432,6 +436,8 @@ def main():
 
                     print("巨大化スキル発動！")
 
+# 演習問題2：複数ビーム
+# SPACEキーが押された場合
             # SPACEキーでビームを発射
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
 
