@@ -174,10 +174,11 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
 
     bird = Bird((300, 200))
-    bomb = Bomb((255, 0, 0), 10)
-    beam = None
 
-    score = Score()  # Scoreインスタンスの生成
+
+    NUM_OF_BOMBS = 5
+    bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
+    beam = None  # ゲーム初期化時にはビームは存在しない
 
     clock = pg.time.Clock()
     tmr = 0
@@ -192,31 +193,35 @@ def main():
 
         screen.blit(bg_img, [0, 0])
 
-        # BombとBirdの衝突判定
-        if bomb is not None:
+        # こうかとんと爆弾の衝突判定
+        for bomb in bombs:
+
             if bird.rct.colliderect(bomb.rct):
                 bird.change_img(8, screen)
                 pg.display.update()
                 time.sleep(1)
                 return
 
-        # BombとBeamの衝突判定
-        if beam is not None and bomb is not None:
-            if beam.rct.colliderect(bomb.rct):
-                beam = None
-                bomb = None
-                score.score += 1  # スコアを1点増やす
 
+        # ビームと爆弾の衝突判定
+        if beam is not None:
+            for bomb in bombs:
+                if beam.rct.colliderect(bomb.rct):
+                    bombs[bombs.index(bomb)] = None
+                    beam = None
+                    break
+
+
+        # 爆弾リストからNoneを削除
+        bombs = [bomb for bomb in bombs if bomb is not None]
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
 
-        if beam is not None:
-            beam.update(screen)
 
-        if bomb is not None:
-            bomb.update(screen)
-
-        score.update(screen)  # スコアを描画
+        if beam is not None :
+         beam.update(screen)   
+        for bomb in bombs:
+         bomb.update(screen)
 
         pg.display.update()
         tmr += 1
