@@ -174,7 +174,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
 
     bird = Bird((300, 200))
-
+    score = Score()  # スコアの初期化
 
     NUM_OF_BOMBS = 5
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
@@ -209,6 +209,7 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     bombs[bombs.index(bomb)] = None
                     beam = None
+                    score.score += 1  # スコアを1点増やす
                     break
 
 
@@ -222,8 +223,8 @@ def main():
          beam.update(screen)   
         for bomb in bombs:
          bomb.update(screen)
-
-        pg.display.update()
+        score.update(screen)  # スコアを画面に表示
+        pg.display.update()     
         tmr += 1
         clock.tick(50)
 
