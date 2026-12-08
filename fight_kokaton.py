@@ -108,6 +108,34 @@ class Beam:
         if check_bound(self.rct) == (True, True):
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)    
+class Score:
+    """
+    スコアを表示するクラス
+    """
+    def __init__(self):
+        # フォントの設定
+        self.fonto = pg.font.Font(None, 50)
+
+        # 文字色の設定（青）
+        self.color = (0, 0, 255)
+
+        # スコアの初期値
+        self.score = 0
+
+        # 文字列Surfaceの生成
+        self.img = self.fonto.render("Score: 0", 0, self.color)
+
+        # 文字列の中心座標
+        self.rct = self.img.get_rect()
+        self.rct.center = (100, HEIGHT - 50)
+
+    def update(self, screen: pg.Surface):
+        """
+        スコアを画面に表示する
+        """
+        self.img = self.fonto.render(f"Score: {self.score}", 0, self.color)
+        screen.blit(self.img, self.rct)
+
 
 
 class Bomb:
@@ -140,49 +168,59 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
-
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
-    screen = pg.display.set_mode((WIDTH, HEIGHT))    
+    screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
+
     bird = Bird((300, 200))
     bomb = Bomb((255, 0, 0), 10)
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    beam = None
+
+    score = Score()  # Scoreインスタンスの生成
+
     clock = pg.time.Clock()
     tmr = 0
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
+
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)
+
         screen.blit(bg_img, [0, 0])
+
+        # BombとBirdの衝突判定
         if bomb is not None:
             if bird.rct.colliderect(bomb.rct):
-                # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                 bird.change_img(8, screen)
                 pg.display.update()
                 time.sleep(1)
                 return
-        
 
-        if beam is not None:
+        # BombとBeamの衝突判定
+        if beam is not None and bomb is not None:
             if beam.rct.colliderect(bomb.rct):
-                    beam = None
-                    bomb = None
-                    pg.display.update()
+                beam = None
+                bomb = None
+                score.score += 1  # スコアを1点増やす
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None :
-         beam.update(screen)   
+
+        if beam is not None:
+            beam.update(screen)
+
         if bomb is not None:
-         bomb.update(screen)
+            bomb.update(screen)
+
+        score.update(screen)  # スコアを描画
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
-
 
 if __name__ == "__main__":
     pg.init()
